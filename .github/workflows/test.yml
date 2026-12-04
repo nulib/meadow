@@ -43,10 +43,10 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-hex-v7-${{ hashFiles('app/mix.lock') }}
             ${{ runner.os }}-hex-v7-
-      - name: Install exiftool & ffmpeg
+      - name: Install exiftool, ffmpeg & mediainfo
         run: |
           sudo apt-get update
-          sudo apt-get install -y exiftool ffmpeg
+          sudo apt-get install -y exiftool ffmpeg mediainfo
         env:
           DEBIAN_FRONTEND: noninteractive
       - name: Install Elixir dependencies
