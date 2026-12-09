@@ -158,9 +158,9 @@ defmodule Meadow.Ingest.Validator do
           updated_at: now
         }
       end)
-      |> Enum.chunk_every(5_000)
+      |> Enum.chunk_every(1_000)
       |> Enum.each(&insert_row_chunk/1)
-    end)
+    end, timeout: :infinity)
   end
 
   # Rows are upserted by (sheet, row number); their header/value pairs are
@@ -200,7 +200,18 @@ defmodule Meadow.Ingest.Validator do
   end
 
   defp validate_rows(sheet) do
-    all_rows = Rows.list_ingest_sheet_rows(sheet: sheet)
+    Rows.list_ingest_sheet_rows(sheet: sheet)
+    |> validate_all_rows(sheet)
+  end
+
+  defp validate_all_rows([], sheet) do
+    Logger.warning("Ingest sheet: #{sheet.id} has no rows")
+    sheet = add_file_errors(sheet, ["Ingest sheet has no rows"])
+
+      {:error, sheet} |> update_state("file")
+  end
+
+  defp validate_all_rows(all_rows, sheet) do
     pending_rows = Enum.filter(all_rows, &(&1.state == "pending"))
 
     existing_files =

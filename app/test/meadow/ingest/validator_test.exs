@@ -272,6 +272,14 @@ defmodule Meadow.Ingest.ValidatorTest do
                "not accepted for work type: AUDIO and file set role: A"
              ])
     end
+
+    @tag sheet: "ingest_sheet_no_rows.csv"
+    test "fails when the ingest sheet has no rows", context do
+      assert Validator.result(context.sheet.id) == "fail"
+      ingest_sheet = Validator.validate(context.sheet.id)
+      assert ingest_sheet.status == "file_fail"
+      assert ingest_sheet.file_errors == ["Ingest sheet has no rows"]
+    end
   end
 
   describe "File set missing object tags" do

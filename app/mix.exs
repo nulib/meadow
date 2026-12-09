@@ -14,6 +14,7 @@ defmodule Meadow.MixProject do
       aliases: aliases(),
       deps: deps(),
       test_coverage: [tool: ExCoveralls],
+      test_pattern: "*_test.exs",
       releases: releases(),
       listeners: [Phoenix.CodeReloader],
       xref: [exclude: [Phoenix.View]]
