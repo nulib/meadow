@@ -1,4 +1,5 @@
 alias Meadow.Config.Secrets
+require Logger
 
 case :ets.info(:secret_cache, :name) do
   :secret_cache -> :ets.delete_all_objects(:secret_cache)
@@ -60,6 +61,7 @@ ExUnit.after_suite(fn _ ->
       :ok
 
     path ->
+      Logger.info("Saving test seed to #{path}: #{ExUnit.configuration()[:seed]}")
       File.write!(path, Integer.to_string(ExUnit.configuration()[:seed]))
   end
 end)
