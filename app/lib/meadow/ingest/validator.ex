@@ -206,7 +206,7 @@ defmodule Meadow.Ingest.Validator do
 
   defp validate_all_rows([], sheet) do
     Logger.warning("Ingest sheet: #{sheet.id} has no rows")
-      add_file_errors(sheet, ["Ingest sheet has no rows"])
+    sheet = add_file_errors(sheet, ["Ingest sheet has no rows"])
 
       {:error, sheet} |> update_state("file")
   end
