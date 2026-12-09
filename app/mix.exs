@@ -1,7 +1,7 @@
 defmodule Meadow.MixProject do
   use Mix.Project
 
-  @app_version "11.1.1"
+  @app_version "11.1.2"
 
   def project do
     [
@@ -14,6 +14,7 @@ defmodule Meadow.MixProject do
       aliases: aliases(),
       deps: deps(),
       test_coverage: [tool: ExCoveralls],
+      test_pattern: "*_test.exs",
       releases: releases(),
       listeners: [Phoenix.CodeReloader],
       xref: [exclude: [Phoenix.View]]
