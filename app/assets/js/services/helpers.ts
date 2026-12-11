@@ -75,6 +75,7 @@ export function getImageUrl(
 
 export const TEMP_USER_FRIENDLY_STATUS = {
   UPLOADED: "Validation in progress...",
+  VALIDATING: "Validation in progress...",
   ROW_FAIL: "Validation Errors",
   FILE_FAIL: "Validation Errors",
   VALID: "Valid, waiting for approval",

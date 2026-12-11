@@ -12,6 +12,8 @@ defmodule MeadowWeb.Resolvers.Ingest do
   alias Meadow.Roles
   alias Meadow.Utils.{AWS, ChangesetErrors}
 
+  require Logger
+
   def projects(_, args, _) do
     {:ok, Projects.list_projects(args)}
   end
@@ -102,15 +104,53 @@ defmodule MeadowWeb.Resolvers.Ingest do
           {:error, message: "You must be a supermanager to approve AI ingest sheets"}
         end
 
-      _ ->
-        {response, pid} =
-          Meadow.Async.run_once("validate:#{sheet_id}", fn ->
-            sheet_id |> Validator.result()
-            sheet_id |> Sheets.get_ingest_sheet!() |> approve_ingest_sheet()
-          end)
+      status when status in ["uploaded", "validating"] ->
+        Sheets.claim_ingest_sheet_for_validation(sheet_id)
+        |> start_if_not_validating(sheet_id)
 
-        pid_string = pid |> :erlang.pid_to_list() |> List.to_string()
-        {:ok, %{message: to_string(response) <> " : " <> pid_string}}
+      _ ->
+        start_validation(sheet_id, fn -> validate_and_approve(sheet_id) end)
+    end
+  end
+
+  def start_if_not_validating(:ok, sheet_id) do
+    start_validation(sheet_id, fn -> run_claimed_validation(sheet_id) end)
+  end
+
+  def start_if_not_validating(:already_validating, _sheet_id) do
+    {:ok, %{message: "validating"}}
+  end
+
+  defp start_validation(sheet_id, fun) do
+    {response, pid} = Meadow.Async.run_once("validate:#{sheet_id}", fun)
+    pid_string = pid |> :erlang.pid_to_list() |> List.to_string()
+    {:ok, %{message: to_string(response) <> " : " <> pid_string}}
+  end
+
+  defp validate_and_approve(sheet_id) do
+    sheet_id |> Validator.result()
+    sheet_id |> Sheets.get_ingest_sheet!() |> approve_ingest_sheet()
+  end
+
+  # The run owns the sheet's "validating" status, so it must not end with the sheet
+  # still in it. Validation runs in its own unlinked process so that even a crash
+  # (which would kill a linked caller before any `after` block ran) comes back here
+  # as a :DOWN message, and the sheet is returned to "uploaded" to be validated again.
+  defp run_claimed_validation(sheet_id) do
+    {:ok, pid} = Task.start(fn -> validate_and_approve(sheet_id) end)
+    ref = Process.monitor(pid)
+
+    receive do
+      {:DOWN, ^ref, :process, ^pid, reason} ->
+        if reason != :normal,
+          do: Logger.error("Validation of ingest sheet #{sheet_id} crashed: #{inspect(reason)}")
+
+        if Sheets.release_ingest_sheet_validation(sheet_id) > 0,
+          do:
+            Logger.warning(
+              "Validation of ingest sheet #{sheet_id} ended without a final status; " <>
+                "returned it to uploaded"
+            )
     end
   end
 
@@ -169,7 +209,7 @@ defmodule MeadowWeb.Resolvers.Ingest do
     end
   end
 
-  @invalid_delete_status ["approved", "completed", "error"]
+  @invalid_delete_status ["validating", "approved", "completed", "error"]
 
   def delete_ingest_sheet(%{status: status}) when status in @invalid_delete_status do
     {

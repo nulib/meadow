@@ -117,9 +117,13 @@ const ScreensIngestSheet = ({ match }) => {
                   </IngestSheetStatusTag>
                 </div>
 
-                {["APPROVED", "FILE_FAIL", "ROW_FAIL", "UPLOADED"].indexOf(
-                  sheetData.ingestSheet.status,
-                ) > -1 && (
+                {[
+                  "APPROVED",
+                  "FILE_FAIL",
+                  "ROW_FAIL",
+                  "UPLOADED",
+                  "VALIDATING",
+                ].indexOf(sheetData.ingestSheet.status) > -1 && (
                   <IngestSheetAlert ingestSheet={sheetData.ingestSheet} />
                 )}
               </>

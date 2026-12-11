@@ -8551,7 +8551,7 @@
             },
             {
               "deprecationReason": null,
-              "description": "Uploaded, validation in progress",
+              "description": "Uploaded, awaiting validation",
               "isDeprecated": false,
               "name": "UPLOADED"
             },
@@ -8560,6 +8560,12 @@
               "description": "Passes validation",
               "isDeprecated": false,
               "name": "VALID"
+            },
+            {
+              "deprecationReason": null,
+              "description": "Validation in progress",
+              "isDeprecated": false,
+              "name": "VALIDATING"
             }
           ],
           "fields": null,
