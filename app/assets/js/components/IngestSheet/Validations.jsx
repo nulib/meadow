@@ -6,7 +6,7 @@ import IngestSheetReport from "./Report";
 
 function IngestSheetValidations({ sheetId, status }) {
   const [startValidation, { validationData }] = useMutation(START_VALIDATION);
-  const isValidating = status === "UPLOADED";
+  const isValidating = ["UPLOADED", "VALIDATING"].indexOf(status) > -1;
 
   useEffect(() => {
     startValidation({ variables: { id: sheetId } });

@@ -179,6 +179,60 @@ defmodule Meadow.Ingest.SheetsTest do
     end
   end
 
+  defp set_status(sheet, status, minutes_ago) do
+    updated_at = DateTime.add(DateTime.utc_now(), -minutes_ago * 60, :second)
+
+    from(s in Sheet, where: s.id == ^sheet.id)
+    |> Repo.update_all(set: [status: status, updated_at: updated_at])
+  end
+
+  describe "claim_ingest_sheet_for_validation/1" do
+    setup do
+      {:ok, sheet: ingest_sheet_fixture()}
+    end
+
+    test "claims an uploaded sheet exactly once", %{sheet: sheet} do
+      assert sheet.status == "uploaded"
+      assert Sheets.claim_ingest_sheet_for_validation(sheet.id) == :ok
+      assert Sheets.get_ingest_sheet!(sheet.id).status == "validating"
+      assert Sheets.claim_ingest_sheet_for_validation(sheet.id) == :already_validating
+    end
+
+    test "won't claim a sheet another run is validating", %{sheet: sheet} do
+      set_status(sheet, "validating", 1)
+      assert Sheets.claim_ingest_sheet_for_validation(sheet.id) == :already_validating
+    end
+
+    test "reclaims a sheet whose validation run went stale", %{sheet: sheet} do
+      set_status(sheet, "validating", 16)
+      assert Sheets.claim_ingest_sheet_for_validation(sheet.id) == :ok
+      assert Sheets.get_ingest_sheet!(sheet.id).status == "validating"
+    end
+
+    test "won't claim a sheet that already has a validation result", %{sheet: sheet} do
+      set_status(sheet, "row_fail", 60)
+      assert Sheets.claim_ingest_sheet_for_validation(sheet.id) == :already_validating
+      assert Sheets.get_ingest_sheet!(sheet.id).status == "row_fail"
+    end
+  end
+
+  describe "release_ingest_sheet_validation/1" do
+    test "returns a validating sheet to uploaded" do
+      sheet = ingest_sheet_fixture()
+      :ok = Sheets.claim_ingest_sheet_for_validation(sheet.id)
+
+      assert Sheets.release_ingest_sheet_validation(sheet.id) == 1
+      assert Sheets.get_ingest_sheet!(sheet.id).status == "uploaded"
+    end
+
+    test "leaves a sheet with a final status alone" do
+      {:ok, sheet} = ingest_sheet_fixture() |> Sheets.update_ingest_sheet_status("valid")
+
+      assert Sheets.release_ingest_sheet_validation(sheet.id) == 0
+      assert Sheets.get_ingest_sheet!(sheet.id).status == "valid"
+    end
+  end
+
   describe "update_completed_sheets/0" do
     @fixture "test/fixtures/ingest_sheet.csv"
 

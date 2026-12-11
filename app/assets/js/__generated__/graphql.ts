@@ -347,10 +347,12 @@ export type IngestSheetStatus =
   | "GENERATING_PREVIEW"
   /** Errors in content rows */
   | "ROW_FAIL"
-  /** Uploaded, validation in progress */
+  /** Uploaded, awaiting validation */
   | "UPLOADED"
   /** Passes validation */
-  | "VALID";
+  | "VALID"
+  /** Validation in progress */
+  | "VALIDATING";
 
 /** Note input */
 export type NoteEntryInput = {

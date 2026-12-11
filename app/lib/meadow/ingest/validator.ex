@@ -454,7 +454,7 @@ defmodule Meadow.Ingest.Validator do
     mime_type = MIME.from_path(value)
 
     unsafe_chars =
-      ~r/[^a-zA-Z0-9!\-_.*'()\/]/
+      ~r/[^a-zA-Z0-9!\-_.*'()\/]/u
       |> Regex.scan(value)
       |> List.flatten()
       |> Enum.uniq()
@@ -555,6 +555,27 @@ defmodule Meadow.Ingest.Validator do
         row |> Rows.change_ingest_sheet_row_validation_state(%{state: "fail", errors: errors})
         "fail"
     end
+  rescue
+    # A row that raises (a bad S3 response, a database error writing its result) is
+    # failed on its own instead of taking the whole validation run down with it
+    exception ->
+      Logger.error(
+        "Error validating row #{row.row} of ingest sheet #{row.sheet_id}: " <>
+          Exception.format(:error, exception, __STACKTRACE__)
+      )
+
+      message =
+        exception
+        |> Exception.message()
+        |> String.replace_invalid()
+
+      row
+      |> Rows.change_ingest_sheet_row_validation_state(%{
+        state: "fail",
+        errors: [%{field: "row", message: "row: unexpected error during validation: #{message}"}]
+      })
+
+      "fail"
   end
 
   defp mime_type_accepted?(_, "X", "image/" <> _rest), do: true

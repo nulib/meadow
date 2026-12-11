@@ -9,7 +9,7 @@ function IngestSheetStatusTag({ status, children }) {
         ["ROW_FAIL", "FILE_FAIL", "COMPLETED_ERROR"].indexOf(status) > -1
       }
       isSuccess={["COMPLETED", "VALID"].indexOf(status) > -1}
-      isWarning={["UPLOADED", "APPROVED"].indexOf(status) > -1}
+      isWarning={["UPLOADED", "VALIDATING", "APPROVED"].indexOf(status) > -1}
     >
       {children}
     </Tag>
