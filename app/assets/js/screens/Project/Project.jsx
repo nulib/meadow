@@ -48,13 +48,9 @@ const ScreensProject = () => {
     const ingestSheet = subscriptionData.data.ingestSheetUpdatesForProject;
 
     let updatedIngestSheets;
+    // A sheet can return to UPLOADED after an unfinished validation run, so every
+    // status but DELETED replaces any copy of the sheet already in the list
     switch (ingestSheet.status) {
-      case "UPLOADED":
-        updatedIngestSheets = [
-          ingestSheet,
-          ...(prev.project && prev.project.ingestSheets),
-        ];
-        break;
       case "DELETED":
         updatedIngestSheets =
           prev.project &&

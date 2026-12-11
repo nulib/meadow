@@ -228,7 +228,8 @@ defmodule MeadowWeb.Schema.IngestTypes do
 
   @desc "Overall status of the Ingest Sheet"
   enum :ingest_sheet_status do
-    value(:uploaded, as: "uploaded", description: "Uploaded, validation in progress")
+    value(:uploaded, as: "uploaded", description: "Uploaded, awaiting validation")
+    value(:validating, as: "validating", description: "Validation in progress")
     value(:file_fail, as: "file_fail", description: "Errors validating csv file")
     value(:row_fail, as: "row_fail", description: "Errors in content rows")
     value(:valid, as: "valid", description: "Passes validation")
