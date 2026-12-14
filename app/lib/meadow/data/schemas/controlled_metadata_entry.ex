@@ -90,23 +90,32 @@ defmodule Meadow.Data.Schemas.ControlledMetadataEntry do
 
   def to_params(%{} = map), do: map
 
-  def from_string(value) when is_binary(value) do
-    String.split(value, ":", parts: 2)
-    |> from_string_result()
-  end
-
-  # An unqualified string is just a bare term
-  defp from_string_result([term | []]), do: %{term: %{id: term}}
-
-  # A 3-character qualifier indicates a MARC Relator code
-  defp from_string_result([<<qualifier::binary-size(3)>> | [term]]),
-    do: %{role: %{id: qualifier, scheme: "marc_relator"}, term: %{id: term}}
-
-  # If the term can't be parsed as a URI, assume the qualifier was actually part of the term
-  defp from_string_result([qualifier | [term | []]] = value) do
-    case URI.parse(term) do
-      %{scheme: nil} -> %{term: %{id: Enum.join(value, ":")}}
-      _ -> %{role: %{id: qualifier, scheme: "subject_role"}, term: %{id: term}}
+  def from_string(id) do
+    cond do
+      Regex.match?(~r/^[a-z]{3}:/, id) -> split_role_and_id("marc_relator", id)
+      Regex.match?(~r/^[A-Z]+:/, id) -> split_role_and_id("subject_role", id)
+      true -> entry_without_role(id)
     end
   end
+
+  defp split_role_and_id(scheme, id) do
+    [qualifier, id] = String.split(id, ":", parts: 2)
+    entry_with_role(id, scheme, qualifier)
+  end
+
+  defp entry_with_role(id, scheme, qualifier) do
+    %{term: %{id: id}, role: %{id: qualifier, scheme: scheme}}
+    |> normalize()
+  end
+
+  defp entry_without_role(id) do
+    %{term: %{id: id}}
+    |> normalize()
+  end
+
+  defp normalize(%{term: %{id: id}} = entry) do
+    put_in(entry[:term][:id], Authoritex.normalize(id) || id)
+  end
+
+  defp normalize(entry), do: entry
 end
