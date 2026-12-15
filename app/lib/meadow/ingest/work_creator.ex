@@ -139,12 +139,8 @@ defmodule Meadow.Ingest.WorkCreator do
           file_path = Row.field_value(row, :filename)
           location = "s3://#{ingest_bucket}/#{file_path}"
 
-          structure_file =
-            case Row.field_value(row, :structure) do
-              nil -> nil
-              "" -> nil
-              path -> "s3://#{ingest_bucket}/#{folder}/#{path}"
-            end
+          structure_file = ingest_file(row, :structure, ingest_bucket, folder)
+          provenance_file = ingest_file(row, :provenance, ingest_bucket, folder)
 
           %{
             accession_number: row |> Row.field_value(:file_accession_number),
@@ -158,6 +154,7 @@ defmodule Meadow.Ingest.WorkCreator do
             rank: index * @initial_rank_interval
           }
           |> attach_structure_or_transcription(structure_file)
+          |> attach_provenance(provenance_file)
         end),
       ingest_sheet_id: ingest_sheet.id,
       published: false,
@@ -209,12 +206,8 @@ defmodule Meadow.Ingest.WorkCreator do
       |> Enum.map(fn {row, index} ->
         file_path = Row.field_value(row, :filename)
 
-        structure_file =
-          case Row.field_value(row, :structure) do
-            nil -> nil
-            "" -> nil
-            path -> "s3://#{ingest_bucket}/#{folder}/#{path}"
-          end
+        structure_file = ingest_file(row, :structure, ingest_bucket, folder)
+        provenance_file = ingest_file(row, :provenance, ingest_bucket, folder)
 
         %{
           work_id: work.id,
@@ -229,6 +222,7 @@ defmodule Meadow.Ingest.WorkCreator do
           rank: max_rank + (index + 1) * @initial_rank_interval
         }
         |> attach_structure_or_transcription(structure_file)
+        |> attach_provenance(provenance_file)
       end)
 
     Repo.transaction(fn ->
@@ -269,6 +263,28 @@ defmodule Meadow.Ingest.WorkCreator do
       {:ok, file_set} -> file_set
       {:error, changeset} -> Repo.rollback(changeset)
     end
+  end
+
+  # The location of a file a row names in one of its columns, if it names one
+  defp ingest_file(row, column, ingest_bucket, folder) do
+    case Row.field_value(row, column) do
+      nil -> nil
+      "" -> nil
+      path -> "s3://#{ingest_bucket}/#{folder}/#{path}"
+    end
+  end
+
+  # The provenance file is read later, by the pipeline, once the file it
+  # describes is in preservation.
+  defp attach_provenance(file_set_attrs, nil), do: file_set_attrs
+
+  defp attach_provenance(file_set_attrs, provenance_file) do
+    Map.update(
+      file_set_attrs,
+      :derivatives,
+      %{"provenance_file" => provenance_file},
+      &Map.put(&1, "provenance_file", provenance_file)
+    )
   end
 
   defp attach_structure_or_transcription(file_set_attrs, nil), do: file_set_attrs

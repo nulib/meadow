@@ -363,6 +363,28 @@ defmodule Meadow.Indexing.V2.EncodingTest do
       assert doc |> get_in([:representative_image_url]) == poster_url
     end
 
+    test "file set and its work say whether its file has a C2PA sidecar", %{file_set: subject} do
+      subject = FileSets.get_file_set_with_work_and_sheet!(subject.id)
+      work = Works.get_work!(subject.work_id) |> Repo.preload(Work.required_index_preloads())
+      in_work = fn doc -> Enum.find(doc.file_sets, &(&1.id == subject.id)) end
+
+      assert subject |> Document.encode(2) |> get_in([:c2pa_manifest]) == false
+      assert work |> Document.encode(2) |> in_work.() |> Map.get(:c2pa_manifest) == false
+
+      sidecar = FileSets.c2pa_sidecar_location(subject)
+      assert sidecar == FileSets.preservation_location(subject) <> ".c2pa"
+
+      {:ok, _} =
+        FileSets.update_file_set(subject, %{
+          derivatives: FileSets.add_derivative(subject, :c2pa_sidecar, sidecar)
+        })
+
+      subject = FileSets.get_file_set_with_work_and_sheet!(subject.id)
+
+      assert subject |> Document.encode(2) |> get_in([:c2pa_manifest]) == true
+      assert work |> Document.encode(2) |> in_work.() |> Map.get(:c2pa_manifest) == true
+    end
+
     test "file set encoding with bad EXIF data (empty string)", %{file_set: subject} do
       {:ok, subject} =
         subject

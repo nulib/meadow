@@ -166,6 +166,47 @@ defmodule Meadow.Ingest.WorkCreatorTest do
     end
   end
 
+  describe "provenance files from ingest sheet" do
+    setup do
+      sheet = ingest_sheet_rows_fixture("test/fixtures/ingest_sheet_provenance.csv")
+
+      sheet
+      |> Sheets.change_ingest_sheet_validation_state!(%{
+        file: "pass",
+        rows: "pass",
+        overall: "pass"
+      })
+      |> Repo.preload(:ingest_sheet_rows)
+      |> Map.get(:ingest_sheet_rows)
+      |> Enum.each(fn row ->
+        Meadow.Ingest.Rows.change_ingest_sheet_row_validation_state(row, "pass")
+      end)
+
+      {:ok, ingest_sheet: Sheets.get_ingest_sheet_with_project!(sheet.id)}
+    end
+
+    test "records where each file set's provenance file is", %{ingest_sheet: sheet} do
+      SheetsToWorks.create_works_from_ingest_sheet(sheet)
+      WorkCreator.create_works(@state)
+
+      provenance_files =
+        Works.list_works()
+        |> Enum.flat_map(&(&1.id |> Works.with_file_sets() |> Map.get(:file_sets)))
+        |> Map.new(fn file_set ->
+          {file_set.accession_number |> String.split("_") |> Enum.take(-3) |> Enum.join("_"),
+           FileSets.derivative(file_set, "provenance_file")}
+        end)
+
+      location = "s3://#{@ingest_bucket}/#{sheet.project.folder}/provenance.json"
+
+      assert provenance_files == %{
+               "Hinton_001_p" => location,
+               "Hinton_001_a" => location,
+               "Hinton_002_a" => nil
+             }
+    end
+  end
+
   describe "transcription annotations from ingest sheet" do
     setup do
       sheet = ingest_sheet_rows_fixture("test/fixtures/ingest_sheet_transcription.csv")

@@ -379,6 +379,15 @@ defmodule Meadow.Data.FileSets do
     %URI{scheme: "s3", host: dest_bucket, path: dest_key} |> URI.to_string()
   end
 
+  @doc """
+  Where a file set's content credentials go: a C2PA sidecar manifest beside
+  its preservation file.
+  """
+  def c2pa_sidecar_location(file_set), do: preservation_location(file_set) <> ".c2pa"
+
+  @doc "True when the file set's preservation file has a C2PA sidecar manifest"
+  def c2pa_sidecar?(file_set), do: is_binary(derivative(file_set, "c2pa_sidecar"))
+
   def poster_uri_for(%FileSet{} = file_set), do: poster_uri_for(file_set.id)
 
   def poster_uri_for(file_set_id) do

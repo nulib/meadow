@@ -16,6 +16,7 @@ defmodule Meadow.Pipeline.Dispatcher do
   alias Meadow.Pipeline.Actions.{
     AttachTranscription,
     CopyFileToPreservation,
+    CreateC2paSidecar,
     CreateDerivativeCopy,
     CreatePyramidTiff,
     CreateTranscodeJob,
@@ -40,10 +41,13 @@ defmodule Meadow.Pipeline.Dispatcher do
     InitializeDispatch
   ]
 
+  # CreateC2paSidecar has to run before CreatePyramidTiff, which signs the
+  # pyramid as a derivative of the preservation file if that has a sidecar.
   @access_image_actions [
     GenerateFileSetDigests,
     ExtractExifMetadata,
     CopyFileToPreservation,
+    CreateC2paSidecar,
     AttachTranscription,
     CreatePyramidTiff,
     GenerateAIMetadata,
@@ -63,6 +67,7 @@ defmodule Meadow.Pipeline.Dispatcher do
     GenerateFileSetDigests,
     ExtractExifMetadata,
     CopyFileToPreservation,
+    CreateC2paSidecar,
     CreatePyramidTiff,
     FileSetComplete
   ]
@@ -103,6 +108,7 @@ defmodule Meadow.Pipeline.Dispatcher do
     GenerateFileSetDigests,
     ExtractExifMetadata,
     CopyFileToPreservation,
+    CreateC2paSidecar,
     FileSetComplete
   ]
 

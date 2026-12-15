@@ -6,7 +6,7 @@ defmodule Meadow.Ingest.Validator do
   alias Meadow.Config
   alias Meadow.AWS.S3
   alias Meadow.Data.{CodedTerms, FileSets, Works}
-  alias Meadow.Ingest.{Rows, Sheets}
+  alias Meadow.Ingest.{Provenance, Rows, Sheets}
   alias Meadow.Ingest.Schemas.{Row, Sheet}
   alias Meadow.Ingest.Schemas.RowField
   alias Meadow.Repo
@@ -248,7 +248,8 @@ defmodule Meadow.Ingest.Validator do
       duplicate_accession_numbers: duplicate_accession_numbers,
       work_types: work_types,
       tag_cache: fetch_tag_cache(pending_rows),
-      structure_cache: fetch_structure_cache(pending_rows, sheet.project.folder)
+      structure_cache: fetch_structure_cache(pending_rows, sheet.project.folder),
+      provenance_cache: fetch_provenance_cache(pending_rows, sheet.project.folder)
     }
 
     initial_result = if Enum.any?(all_rows, &(&1.state == "fail")), do: :error, else: :ok
@@ -340,6 +341,40 @@ defmodule Meadow.Ingest.Validator do
     end)
   end
 
+  # Each provenance file is read and decoded once, however many rows name it.
+  defp fetch_provenance_cache(rows, project_folder) do
+    rows
+    |> Enum.map(&Row.field_value(&1, "provenance"))
+    |> Enum.reject(&(is_nil(&1) || String.trim(&1) == ""))
+    |> Enum.uniq()
+    |> Task.async_stream(&{&1, load_provenance(&1, project_folder)},
+      max_concurrency: 20,
+      timeout: 30_000,
+      on_timeout: :kill_task
+    )
+    |> Enum.reduce(%{}, fn
+      {:ok, {name, result}}, acc -> Map.put(acc, name, result)
+      {:exit, _}, acc -> acc
+    end)
+  end
+
+  # The accession numbers of the files a provenance file describes
+  defp load_provenance(name, project_folder) do
+    case S3.get_object(Config.ingest_bucket(), "#{project_folder}/#{name}") do
+      {:ok, content} ->
+        case Provenance.parse(content) do
+          {:ok, provenance} -> {:ok, Provenance.accession_numbers(provenance)}
+          {:error, reason} -> {:error, "Provenance file #{name} #{reason}"}
+        end
+
+      {:error, :not_found} ->
+        {:error, "Provenance file #{name} not found in the ingest bucket"}
+
+      {:error, other} ->
+        {:error, "The following error occurred validating #{name}: #{inspect(other)}"}
+    end
+  end
+
   defp validate_value(row, {"work_image", value}, _context) do
     role = Row.field_value(row, "role")
 
@@ -369,6 +404,18 @@ defmodule Meadow.Ingest.Validator do
         end
 
       validate_structure_value(s3_result, value, work_type)
+    end
+  end
+
+  defp validate_value(row, {"provenance", value}, context) do
+    if String.trim(value) == "" do
+      :ok
+    else
+      case Map.fetch(context.provenance_cache, value) do
+        {:ok, cached} -> cached
+        :error -> load_provenance(value, context.project_folder)
+      end
+      |> validate_provenance_value(value, Row.field_value(row, "file_accession_number"))
     end
   end
 
@@ -499,6 +546,15 @@ defmodule Meadow.Ingest.Validator do
       do: :ok,
       else: {:error, field_name, "cannot have leading or trailing spaces"}
   end
+
+  defp validate_provenance_value({:ok, accession_numbers}, value, accession_number) do
+    if MapSet.member?(accession_numbers, accession_number),
+      do: :ok,
+      else: {:error, "provenance", "#{value} does not describe file #{accession_number}"}
+  end
+
+  defp validate_provenance_value({:error, message}, _value, _accession_number),
+    do: {:error, "provenance", message}
 
   defp validate_structure_value({:ok, content}, value, work_type) do
     extension = Path.extname(value) |> String.downcase()

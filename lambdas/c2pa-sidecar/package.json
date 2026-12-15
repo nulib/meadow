@@ -1,0 +1,19 @@
+{
+  "name": "c2pa-sidecar",
+  "version": "0.1.0",
+  "description": "Sign a preservation file, storing its content credentials beside it as a C2PA sidecar manifest",
+  "type": "module",
+  "main": "index.js",
+  "license": "Apache2",
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.987.0",
+    "@aws-sdk/client-secrets-manager": "^3.987.0",
+    "@contentauth/c2pa-node": "~0.9.8",
+    "@nulib/c2pa-signing": "~0.1.2",
+    "sharp": "^0.35.3",
+    "source-map-support": "^0.5.21"
+  },
+  "trustedDependencies": [
+    "@contentauth/c2pa-node"
+  ]
+}
