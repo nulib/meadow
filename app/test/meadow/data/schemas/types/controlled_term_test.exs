@@ -49,7 +49,8 @@ defmodule Meadow.Data.Types.ControlledTermTest do
 
       with authoritex_config <- Application.get_all_env(:authoritex) do
         Application.put_env(:authoritex, :authorities, [Authoritex.GeoNames])
-         Meadow.Data.ControlledTerms.cache!(expected)
+        Meadow.Data.ControlledTerms.cache!(expected)
+
         on_exit(fn ->
           Application.put_all_env([{:authoritex, authoritex_config}])
         end)
@@ -61,21 +62,27 @@ defmodule Meadow.Data.Types.ControlledTermTest do
     test "cast/1", %{expected: expected} do
       assert ControlledTerm.cast("https://sws.geonames.org/5347269/") == {:ok, expected}
       assert ControlledTerm.cast("http://sws.geonames.org/5347269/") == {:ok, expected}
-      assert ControlledTerm.cast("https://sws.geonames.org/5347269/") == {:ok, expected}
+      assert ControlledTerm.cast("https://sws.geonames.org/5347269") == {:ok, expected}
       assert ControlledTerm.cast("http://sws.geonames.org/5347269") == {:ok, expected}
     end
 
     test "dump/1", %{expected: expected} do
       assert ControlledTerm.dump("https://sws.geonames.org/5347269/") == {:ok, expected.id}
       assert ControlledTerm.dump("http://sws.geonames.org/5347269/") == {:ok, expected.id}
-      assert ControlledTerm.dump("https://sws.geonames.org/5347269/") == {:ok, expected.id}
+      assert ControlledTerm.dump("https://sws.geonames.org/5347269") == {:ok, expected.id}
       assert ControlledTerm.dump("http://sws.geonames.org/5347269") == {:ok, expected.id}
+    end
+
+    test "dump/1 normalizes IDs in maps", %{expected: expected} do
+      alternate = "http://sws.geonames.org/5347269"
+      assert ControlledTerm.dump(%{id: alternate}) == {:ok, expected.id}
+      assert ControlledTerm.dump(%{"id" => alternate}) == {:ok, expected.id}
     end
 
     test "load/1", %{expected: expected} do
       assert ControlledTerm.load("https://sws.geonames.org/5347269/") == {:ok, expected}
       assert ControlledTerm.load("http://sws.geonames.org/5347269/") == {:ok, expected}
-      assert ControlledTerm.load("https://sws.geonames.org/5347269/") == {:ok, expected}
+      assert ControlledTerm.load("https://sws.geonames.org/5347269") == {:ok, expected}
       assert ControlledTerm.load("http://sws.geonames.org/5347269") == {:ok, expected}
     end
   end
