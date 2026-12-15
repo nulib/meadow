@@ -14,20 +14,20 @@ defmodule Meadow.Data.Types.ControlledTerm do
 
   def cast(uri) when is_binary(uri), do: validate(uri)
   def cast(nil), do: {:error, message: "has a nil URI"}
-  def cast(%{id: id}), do: validate(id)
-  def cast(%{"id" => id}), do: validate(id)
+  def cast(%{id: id}), do: cast(id)
+  def cast(%{"id" => id}), do: cast(id)
   def cast(_), do: {:error, message: "Invalid controlled term type"}
 
   def load(uri) when is_binary(uri), do: validate_on_load(uri)
   def load(nil), do: :error
-  def load(%{id: id}), do: validate_on_load(id)
-  def load(%{"id" => id}), do: validate_on_load(id)
+  def load(%{id: id}), do: load(id)
+  def load(%{"id" => id}), do: load(id)
   def load(_), do: :error
 
-  def dump(uri) when is_binary(uri), do: {:ok, uri}
+  def dump(uri) when is_binary(uri), do: {:ok, munge_uri(uri)}
   def dump(nil), do: :error
-  def dump(%{id: id}), do: {:ok, id}
-  def dump(%{"id" => id}), do: {:ok, id}
+  def dump(%{id: id}), do: dump(id)
+  def dump(%{"id" => id}), do: dump(id)
   def dump(_), do: :error
 
   defp validate(nil), do: {:error, message: "has a nil id"}
@@ -53,20 +53,7 @@ defmodule Meadow.Data.Types.ControlledTerm do
     end
   end
 
-  def munge_uri("http://sws.geonames.org" <> _ = id) do
-    with uri <- URI.parse(id),
-         path <- ensure_trailing_slash(uri.path) do
-      %{uri | scheme: "https", port: 443, path: path} |> URI.to_string()
-    end
-  end
-
-  def munge_uri("https://sws.geonames.org" <> _ = id), do: ensure_trailing_slash(id)
-
-  def munge_uri(id), do: id
-
-  defp ensure_trailing_slash(path) do
-    if String.ends_with?(path, "/"),
-      do: path,
-      else: path <> "/"
+  def munge_uri(id) do
+    Authoritex.normalize(id) || id
   end
 end

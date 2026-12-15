@@ -483,7 +483,7 @@ defmodule Meadow.Data.CSV.MetadataUpdateJobsTest do
       assert errors == [
                %{
                  errors: %{
-                   "GEOGRAPHICAL:bad subject" => "is from an unknown authority",
+                   "bad subject" => "is from an unknown authority",
                    "unqualified bad subject" => "is from an unknown authority"
                  },
                  row: 0
