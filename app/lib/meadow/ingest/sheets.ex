@@ -204,6 +204,45 @@ defmodule Meadow.Ingest.Sheets do
     update_ingest_sheet_status(ingest_sheet, status)
   end
 
+  # A full validation run takes well under a minute, so a sheet that has been
+  # "validating" this long belongs to a run that died with its node
+  @validation_stale_after_seconds 15 * 60
+
+  @doc """
+  Atomically moves a sheet from "uploaded" to "validating", so only one validation
+  run can own it. A sheet left "validating" by a run that never finished can be
+  claimed again once it has been in that status for #{div(@validation_stale_after_seconds, 60)} minutes.
+
+  Returns `:ok` if the caller now owns the validation run, or `:already_validating`
+  if another run owns it or the sheet is not awaiting validation.
+  """
+  def claim_ingest_sheet_for_validation(sheet_id) do
+    now = DateTime.utc_now()
+    stale_before = DateTime.add(now, -@validation_stale_after_seconds, :second)
+
+    from(s in Sheet,
+      where: s.id == ^sheet_id,
+      where:
+        s.status == "uploaded" or
+          (s.status == "validating" and s.updated_at < ^stale_before)
+    )
+    |> Repo.update_all(set: [status: "validating", updated_at: now])
+    |> case do
+      {1, _} -> :ok
+      {0, _} -> :already_validating
+    end
+  end
+
+  @doc """
+  Returns a sheet still marked "validating" to "uploaded", so it can be validated
+  again. Used when a validation run ends without reaching a final status.
+  """
+  def release_ingest_sheet_validation(sheet_id) do
+    from(s in Sheet, where: s.id == ^sheet_id and s.status == "validating")
+    |> Repo.update_all(set: [status: "uploaded", updated_at: DateTime.utc_now()])
+    |> elem(0)
+  end
+
   @doc """
   Gets the list of states for a single sheet.
 

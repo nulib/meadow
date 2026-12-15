@@ -248,6 +248,19 @@ defmodule Meadow.Ingest.ValidatorTest do
       assert String.contains?(message, " ")
     end
 
+    @tag sheet: "ingest_sheet_non_ascii_filename.csv"
+    test "reports a multi-byte character in a filename as one valid character", context do
+      assert(Validator.result(context.sheet.id) == "fail")
+      ingest_sheet = Sheets.get_ingest_sheet!(context.sheet.id)
+      assert(ingest_sheet.status == "row_fail")
+
+      %{errors: [%Meadow.Ingest.Schemas.RowError{field: "filename", message: message}]} =
+        Rows.get_row(ingest_sheet.id, 2)
+
+      assert String.valid?(message)
+      assert String.ends_with?(message, "not safe for S3 object keys: ö")
+    end
+
     @tag sheet: "ingest_sheet_wrong_mime_type.csv"
     test "fails when the a file set has an invalid mime type", context do
       assert(Validator.result(context.sheet.id) == "fail")

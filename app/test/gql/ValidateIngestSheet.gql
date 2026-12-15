@@ -1,0 +1,5 @@
+mutation($sheetId: ID!) {
+  validateIngestSheet(sheetId: $sheetId) {
+    message
+  }
+}

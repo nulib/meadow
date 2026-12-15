@@ -244,3 +244,14 @@ it("displays success alert with completed message when the Ingest Sheet status i
     getByText("Ingest sheet no longer exists", { exact: false }),
   ).toBeInTheDocument();
 });
+
+it("displays the in-progress alert while the Ingest Sheet status is VALIDATING", () => {
+  const { getByTestId, getByText } = render(
+    <IngestSheetAlert ingestSheet={{ ...valid, status: "VALIDATING" }} />,
+  );
+
+  expect(getByTestId("ui-alert")).toHaveClass("is-warning");
+  expect(
+    getByText("File uploaded and ingest sheet validation is in progress."),
+  ).toBeInTheDocument();
+});

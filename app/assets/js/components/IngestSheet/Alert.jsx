@@ -64,6 +64,7 @@ const IngestSheetAlert = ({ ingestSheet }) => {
       };
       break;
     case "UPLOADED":
+    case "VALIDATING":
       alertObj = {
         type: "is-warning",
         title: "File uploaded",

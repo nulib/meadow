@@ -48,7 +48,8 @@ const IngestSheet = ({ ingestSheetData, subscribeToIngestSheetUpdates }) => {
         </>
       )}
 
-      {["ROW_FAIL", "FILE_FAIL", "UPLOADED"].indexOf(status) > -1 && (
+      {["ROW_FAIL", "FILE_FAIL", "UPLOADED", "VALIDATING"].indexOf(status) >
+        -1 && (
         <div className="box">
           <IngestSheetValidations sheetId={id} status={status} />
         </div>
