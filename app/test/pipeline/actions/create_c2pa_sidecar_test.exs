@@ -88,6 +88,7 @@ defmodule Meadow.Pipeline.Actions.CreateC2paSidecarTest do
 
       assert FileSets.derivatives_map(file_set) == %{
                "c2pa_sidecar" => sidecar,
+               "c2pa_json" => sidecar <> ".json",
                "pyramid_tiff" => "s3://#{@pyramid_bucket}/pyramid.tif"
              }
 
@@ -168,6 +169,31 @@ defmodule Meadow.Pipeline.Actions.CreateC2paSidecarTest do
 
       assert Enum.take(actions, -2) == ["#{@premis}.ingestion", "#{@premis}.replication"]
       refute "#{@premis}.messageDigestCalculation" in actions
+    end
+
+    @tag label: "undescribed"
+    test "keeps a sidecar that couldn't be described in JSON", %{
+      file_set_id: file_set_id,
+      sidecar: sidecar
+    } do
+      log =
+        capture_log(fn ->
+          assert {:ok, %{id: ^file_set_id}, %{}} =
+                   send_test_message(CreateC2paSidecar, %{file_set_id: file_set_id}, %{})
+        end)
+
+      assert log =~ "Content credentials of file set #{file_set_id} not described"
+      assert ActionStates.ok?(file_set_id, CreateC2paSidecar)
+
+      assert ActionStates.get_latest_state(file_set_id, CreateC2paSidecar).notes ==
+               "Content credentials created, but not described in JSON: Description failed"
+
+      file_set = FileSets.get_file_set!(file_set_id)
+
+      assert FileSets.derivatives_map(file_set) == %{
+               "c2pa_sidecar" => sidecar,
+               "pyramid_tiff" => "s3://#{@pyramid_bucket}/pyramid.tif"
+             }
     end
 
     @tag label: "skip"
@@ -260,13 +286,21 @@ defmodule Meadow.Pipeline.Actions.CreateC2paSidecarTest do
     } do
       %{host: bucket, path: "/" <> key} = URI.parse(sidecar)
       upload_object(bucket, key, "the replaced file's sidecar")
-      on_exit(fn -> delete_object(bucket, key) end)
+      upload_object(bucket, key <> ".json", "{}")
+
+      on_exit(fn ->
+        delete_object(bucket, key)
+        delete_object(bucket, key <> ".json")
+      end)
 
       file_set = FileSets.get_file_set!(file_set_id)
 
       {:ok, _} =
         FileSets.update_file_set(file_set, %{
-          derivatives: FileSets.add_derivative(file_set, "c2pa_sidecar", sidecar)
+          derivatives:
+            file_set
+            |> FileSets.derivatives_map()
+            |> Map.merge(%{"c2pa_sidecar" => sidecar, "c2pa_json" => sidecar <> ".json"})
         })
 
       log =
@@ -280,6 +314,7 @@ defmodule Meadow.Pipeline.Actions.CreateC2paSidecarTest do
       assert log =~ "Removing the sidecar of the file replaced in file set #{file_set_id}"
       assert ActionStates.ok?(file_set_id, CreateC2paSidecar)
       refute object_exists?(bucket, key)
+      refute object_exists?(bucket, key <> ".json")
       refute File.exists?(received)
 
       file_set = FileSets.get_file_set!(file_set_id)

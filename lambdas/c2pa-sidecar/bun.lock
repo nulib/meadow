@@ -8,6 +8,7 @@
         "@aws-sdk/client-s3": "^3.987.0",
         "@aws-sdk/client-secrets-manager": "^3.987.0",
         "@contentauth/c2pa-node": "~0.9.8",
+        "@contentauth/c2pa-wasm": "~0.15.3",
         "@nulib/c2pa-signing": "~0.1.2",
         "sharp": "^0.35.3",
         "source-map-support": "^0.5.21",
@@ -73,6 +74,8 @@
     "@contentauth/c2pa-types": ["@contentauth/c2pa-types@0.7.8", "", {}, "sha512-wqvnS6Ms3FRMUlkBeHorSH4sJXpTx2kB5XcNRnzUcoechTJSoB/cjUVyxExMboN7ujUNPIHcIrtXWTms1A01XA=="],
 
     "@contentauth/c2pa-utilities": ["@contentauth/c2pa-utilities@0.4.0", "", { "dependencies": { "@contentauth/c2pa-types": "0.7.8", "ts-deepmerge": "^8.0.0" } }, "sha512-SnYvP1fZS+rKTXiad6Yj0kzOeI4YBhZC2E8zzsx0DPRE/ax02b+HwruphC+sIh5h8jhyw8qkAX/uJPKLarV/LA=="],
+
+    "@contentauth/c2pa-wasm": ["@contentauth/c2pa-wasm@0.15.3", "", {}, "sha512-ofUQHLXjarGf7xd14+9PqiMAO8Loj1x50rjcnlwF4zRObedwd3894heH1LpiLvJkO5+g9KmaiZYlIewiZLa+Ew=="],
 
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 

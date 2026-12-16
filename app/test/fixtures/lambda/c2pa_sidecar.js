@@ -16,7 +16,9 @@ const handler = async (event, _context, _callback) => {
         path.join(os.tmpdir(), `${path.basename(event.target)}.json`),
         JSON.stringify(event)
       );
-      return { location: event.target, size: 0 };
+      return event.title === "undescribed"
+        ? { location: event.target, size: 0, jsonError: "Description failed" }
+        : { location: event.target, size: 0, json: `${event.target}.json` };
   }
 };
 

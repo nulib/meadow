@@ -1,7 +1,8 @@
 defmodule Meadow.Pipeline.Actions.CreateC2paSidecar do
   @moduledoc """
   Action to sign a FileSet's preservation file, storing its content
-  credentials beside it as a C2PA sidecar manifest (`<location>.c2pa`).
+  credentials beside it as a C2PA sidecar manifest (`<location>.c2pa`), with
+  a description of the sidecar in JSON beside that (`<location>.c2pa.json`).
 
   The manifest's history comes from the provenance file named on the ingest
   sheet (see `Meadow.Ingest.Provenance`), followed by what Meadow did with the
@@ -28,6 +29,7 @@ defmodule Meadow.Pipeline.Actions.CreateC2paSidecar do
 
   @provenance_file "provenance_file"
   @sidecar "c2pa_sidecar"
+  @sidecar_json "c2pa_json"
 
   @event_types "http://id.loc.gov/vocabulary/preservation/eventType/"
 
@@ -63,15 +65,32 @@ defmodule Meadow.Pipeline.Actions.CreateC2paSidecar do
     end
   end
 
-  defp handle_result({:ok, %{"location" => location}}, file_set) do
+  defp handle_result({:ok, %{"location" => location} = result}, file_set) do
     derivatives =
       file_set
       |> FileSets.derivatives_map()
-      |> Map.delete(@provenance_file)
+      |> Map.drop([@provenance_file, @sidecar_json])
       |> Map.put(@sidecar, location)
+      |> put_sidecar_json(result)
 
     FileSets.update_file_set(file_set, %{derivatives: derivatives})
-    ActionStates.set_state!(file_set, __MODULE__, "ok")
+
+    case result do
+      %{"json" => json} when is_binary(json) ->
+        ActionStates.set_state!(file_set, __MODULE__, "ok")
+
+      _ ->
+        reason = Map.get(result, "jsonError", "Unknown error")
+        Logger.error("Content credentials of file set #{file_set.id} not described: #{reason}")
+
+        ActionStates.set_state!(
+          file_set,
+          __MODULE__,
+          "ok",
+          "Content credentials created, but not described in JSON: #{reason}"
+        )
+    end
+
     :ok
   end
 
@@ -87,6 +106,11 @@ defmodule Meadow.Pipeline.Actions.CreateC2paSidecar do
 
   defp handle_result({:error, reason}, file_set), do: skip(file_set, inspect(reason))
   defp handle_result(other, file_set), do: skip(file_set, "Unexpected result: #{inspect(other)}")
+
+  defp put_sidecar_json(derivatives, %{"json" => json}) when is_binary(json),
+    do: Map.put(derivatives, @sidecar_json, json)
+
+  defp put_sidecar_json(derivatives, _), do: derivatives
 
   defp skip(file_set, reason) do
     Logger.error("No content credentials created for file set #{file_set.id}: #{reason}")
@@ -239,13 +263,17 @@ defmodule Meadow.Pipeline.Actions.CreateC2paSidecar do
   defp discard_content_credentials(file_set) do
     derivatives = FileSets.derivatives_map(file_set)
 
-    with "s3://" <> _ = location <- Map.get(derivatives, @sidecar),
-         %URI{host: bucket, path: "/" <> key} <- URI.parse(location) do
-      Logger.warning("Removing the sidecar of the file replaced in file set #{file_set.id}")
-      S3.delete_object(bucket, key)
-    end
+    if Map.has_key?(derivatives, @sidecar),
+      do: Logger.warning("Removing the sidecar of the file replaced in file set #{file_set.id}")
 
-    case Map.drop(derivatives, [@provenance_file, @sidecar]) do
+    Enum.each([@sidecar, @sidecar_json], fn derivative ->
+      with "s3://" <> _ = location <- Map.get(derivatives, derivative),
+           %URI{host: bucket, path: "/" <> key} <- URI.parse(location) do
+        S3.delete_object(bucket, key)
+      end
+    end)
+
+    case Map.drop(derivatives, [@provenance_file, @sidecar, @sidecar_json]) do
       ^derivatives -> :ok
       remaining -> FileSets.update_file_set(file_set, %{derivatives: remaining})
     end
