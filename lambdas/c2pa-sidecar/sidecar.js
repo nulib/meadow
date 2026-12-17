@@ -23,6 +23,13 @@ const STORAGE_CLASS = "GLACIER_IR";
 
 let credentials;
 
+// The certificate of whoever stands behind the content, if the secret has one:
+// it signs a CAWG identity assertion alongside the claim signature, which only
+// says what software made the manifest. The secret may also list the roles that
+// party acts in, but which role fits what we do is undecided, so none is given.
+const identityFrom = ({ certificate, key, tsa_url } = {}) =>
+  certificate && key ? { credentials: { certificate, key, tsaUrl: tsa_url } } : undefined;
+
 // Fetched once per container rather than per invocation. Resolves to null if
 // this environment has no signing certificate.
 const getSigningCredentials = () => {
@@ -33,8 +40,10 @@ const getSigningCredentials = () => {
       const response = await secretsClient.send(
         new GetSecretValueCommand({ SecretId: secretName })
       );
-      const { certificate, key, tsa_url } = JSON.parse(response.SecretString);
-      return certificate && key ? { certificate, key, tsaUrl: tsa_url } : null;
+      const { certificate, key, tsa_url, identity } = JSON.parse(response.SecretString);
+      return certificate && key
+        ? { credentials: { certificate, key, tsaUrl: tsa_url }, identity: identityFrom(identity) }
+        : null;
     } catch (err) {
       credentials = undefined; // retry on the next invocation
       if (err.name === "ResourceNotFoundException") return null;
@@ -108,8 +117,8 @@ const describeSidecar = async ({ manifest, asset, mimeType, target }) => {
  * environment has no signing certificate. Any other failure throws.
  */
 const createSidecar = async ({ source, target, mimeType, title, digitalSourceType, actions }) => {
-  const signingCredentials = await getSigningCredentials();
-  if (!signingCredentials) {
+  const signing = await getSigningCredentials();
+  if (!signing) {
     console.warn("No C2PA signing certificate is configured. Skipping content credentials.");
     return { skipped: "No C2PA signing certificate is configured" };
   }
@@ -125,7 +134,8 @@ const createSidecar = async ({ source, target, mimeType, title, digitalSourceTyp
     intent: { create: digitalSourceType },
     actions: actions || [],
     output: "sidecar",
-    credentials: signingCredentials
+    credentials: signing.credentials,
+    ...(signing.identity ? { identity: signing.identity } : {})
   });
 
   console.info(`Saving ${manifest.length} byte sidecar to ${target}`);

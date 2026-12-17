@@ -8,8 +8,8 @@
         "@aws-sdk/client-s3": "^3.987.0",
         "@aws-sdk/client-secrets-manager": "^3.987.0",
         "@aws-sdk/lib-storage": "^3.987.0",
-        "@contentauth/c2pa-node": "~0.9.8",
-        "@nulib/c2pa-signing": "~0.1.2",
+        "@contentauth/c2pa-node": "~0.12.3",
+        "@nulib/c2pa-signing": "~0.2.0",
         "concat-stream": "^2.0.0",
         "sharp": "^0.35.3",
         "source-map-support": "^0.5.21",
@@ -77,11 +77,11 @@
 
     "@colors/colors": ["@colors/colors@1.5.0", "", {}, "sha512-ooWCrlZP11i8GImSjTHYHLkvFDP48nS4+204nGb1RiX/WXYHmJA2III9/e2DWVabCESdW7hBAEzHRqUn9OUVvQ=="],
 
-    "@contentauth/c2pa-node": ["@contentauth/c2pa-node@0.9.8", "", { "dependencies": { "@contentauth/c2pa-types": "0.7.5", "@contentauth/c2pa-utilities": "0.3.1", "cargo-cp-artifact": "^0.1.9", "cli-progress": "^3.12.0", "debug": "^4.4.3", "fs-extra": "^11.3.4", "mkdirp": "^3.0.1", "node-fetch": "^3.3.2", "pkg-dir": "^8.0.0", "pretty-bytes": "^6.1.1", "unzipper": "^0.10.14" } }, "sha512-S909fQu1L32Ye57CFkA/QY8TNwXbyTSJgzThpqhq1gNW9sdeAp1/lY5IKolN4ZBrqOvPnbdmc37aWVaaIc31kQ=="],
+    "@contentauth/c2pa-node": ["@contentauth/c2pa-node@0.12.4", "", { "dependencies": { "@contentauth/c2pa-types": "0.8.0", "@contentauth/c2pa-utilities": "0.5.3", "cargo-cp-artifact": "^0.1.9", "cli-progress": "^3.12.0", "debug": "^4.4.3", "fs-extra": "^11.3.4", "mkdirp": "^3.0.1", "node-fetch": "^3.3.2", "pkg-dir": "^8.0.0", "pretty-bytes": "^6.1.1", "unzipper": "^0.10.14" } }, "sha512-UJBxa/SDzDkfYITY0q+5TKCO6LmuA84Egtmq1xFWhyIasXa09/Lv/XrjY6l21YeFO9P7uzKZNiEiJwGBEZUyiA=="],
 
-    "@contentauth/c2pa-types": ["@contentauth/c2pa-types@0.7.5", "", {}, "sha512-5sK1GvBjC2YPpnbWrpC3RCSrbImgYWjlk9IIv7G7TYmrxt2o21X5jw/z7BrNZUuQDhS+G9LJ+9fTPN/mQQ2/rA=="],
+    "@contentauth/c2pa-types": ["@contentauth/c2pa-types@0.8.0", "", {}, "sha512-JGqhFynV2fcz1HnbkhDciZ+4N2Ul4w5cnPMOJ5OXlrQ5frGrQTXhrIZCop9FbjaA2OB5k9Q6vVLxVrEiYMhcsw=="],
 
-    "@contentauth/c2pa-utilities": ["@contentauth/c2pa-utilities@0.3.1", "", { "dependencies": { "@contentauth/c2pa-types": "0.7.5", "ts-deepmerge": "^8.0.0" } }, "sha512-vNYXiKdHGLXTjKTGuXisG1DE9s3oXQ2Qwm/teGQ5zMuRMEEqQPUrQ0rYvB0+Po7eAoAxms/ZgX3oXmgp9jiBVg=="],
+    "@contentauth/c2pa-utilities": ["@contentauth/c2pa-utilities@0.5.3", "", { "dependencies": { "@contentauth/c2pa-types": "0.8.0", "ts-deepmerge": "^8.0.0" } }, "sha512-ChsEcHNTl2scKjJ+nulLEea9Qa3ya9Ib3Ag9HTgfQ4ioYJAvTw5TE8stof3ZUi/nvNrYPcnWAFZQIDqfK6QYRA=="],
 
     "@emnapi/runtime": ["@emnapi/runtime@1.11.3", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA=="],
 
@@ -145,7 +145,7 @@
 
     "@node-cli/utilities": ["@node-cli/utilities@2.1.1", "", { "dependencies": { "lodash-es": "4.18.1" } }, "sha512-4qx0+SQmpbc68fn71MNtKITwjyV6F9BYsg0KZFeKdzHBRPYj/oTAsj7WSw/YTUT73krJWyQh9TAqBpWdL7EbaQ=="],
 
-    "@nulib/c2pa-signing": ["@nulib/c2pa-signing@0.1.2", "", { "dependencies": { "@contentauth/c2pa-types": "^0.7.5", "@peculiar/asn1-schema": "^2.10.0", "@peculiar/asn1-tsp": "^2.10.0", "@peculiar/asn1-x509": "^2.10.0", "cbor-x": "^1.6.6" }, "peerDependencies": { "@contentauth/c2pa-node": "~0.9.8", "sharp": ">=0.34.0" } }, "sha512-zyHKpShctP6YIDdNvUtmIrlOu/t2GS6XFeQdiovyjSHlsRbegkhcuHsbeJe+avodCHA16G7LxPHjb1QT7I5nyg=="],
+    "@nulib/c2pa-signing": ["@nulib/c2pa-signing@0.2.0", "", { "dependencies": { "@contentauth/c2pa-types": "^0.7.5", "@peculiar/asn1-schema": "^2.10.0", "@peculiar/asn1-tsp": "^2.10.0", "@peculiar/asn1-x509": "^2.10.0", "cbor-x": "^1.6.6" }, "peerDependencies": { "@contentauth/c2pa-node": "~0.12.3", "sharp": ">=0.34.0" } }, "sha512-FMmS+l7jUYxGVGmiqRV6TAxUqoBG65hiRSSZJlztk3Lb233hzUK+JM/fwqT+aJilj9Db0zb5VtlPD8W3JWdg5w=="],
 
     "@peculiar/asn1-cms": ["@peculiar/asn1-cms@2.10.0", "", { "dependencies": { "@peculiar/asn1-schema": "^2.10.0", "@peculiar/asn1-x509": "^2.10.0", "@peculiar/asn1-x509-attr": "^2.10.0", "asn1js": "^3.0.10", "tslib": "^2.8.1" } }, "sha512-CkX0H4NCIOMHOU3rh2xXZywinYZ/EnJlaOlJiGI0e5L4XjFqHf4iH30LMbXWChVppdA9ljbanjtzQFOhDNfTWg=="],
 
@@ -374,6 +374,8 @@
     "wrappy": ["wrappy@1.0.2", "", {}, "sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ=="],
 
     "yoctocolors": ["yoctocolors@2.2.0", "", {}, "sha512-xYqdZFUK/VYazNl/oCDYN+3WloWQwMfZxBoiNt6qNyk+xfOdi598muWE42rNZFp1kNOiqW936q5RhUdnpqElSg=="],
+
+    "@nulib/c2pa-signing/@contentauth/c2pa-types": ["@contentauth/c2pa-types@0.7.5", "", {}, "sha512-5sK1GvBjC2YPpnbWrpC3RCSrbImgYWjlk9IIv7G7TYmrxt2o21X5jw/z7BrNZUuQDhS+G9LJ+9fTPN/mQQ2/rA=="],
 
     "boxen/string-width": ["string-width@7.2.0", "", { "dependencies": { "emoji-regex": "^10.3.0", "get-east-asian-width": "^1.0.0", "strip-ansi": "^7.1.0" } }, "sha512-tsaTIkKW9b4N+AEj+SVA+WhJzV7/zMhcSu78mLKWSk7cXMOSHsBKFWUs0fWwq8QyK3MgJBQRX6Gbi4kYbdvGkQ=="],
 
