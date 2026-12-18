@@ -7,6 +7,13 @@ import { loadC2paNode, signAsset } from "@nulib/c2pa-signing";
 
 let credentials;
 
+// The certificate of whoever stands behind the content, if the secret has one:
+// it signs a CAWG identity assertion alongside the claim signature, which only
+// says what software made the manifest. The secret may also list the roles that
+// party acts in, but which role fits what we do is undecided, so none is given.
+const identityFrom = ({ certificate, key, tsa_url } = {}) =>
+  certificate && key ? { credentials: { certificate, key, tsaUrl: tsa_url } } : undefined;
+
 // Fetched once per container rather than per invocation.
 const getSigningCredentials = () => {
   credentials ??= (async () => {
@@ -14,8 +21,8 @@ const getSigningCredentials = () => {
       const secretName = `${process.env.SECRETS_PATH}/config/c2pa_cert`;
       const secretsClient = new SecretsManagerClient({});
       const response = await secretsClient.send(new GetSecretValueCommand({ SecretId: secretName }));
-      const { certificate, key, tsa_url } = JSON.parse(response.SecretString);
-      return { certificate, key, tsaUrl: tsa_url };
+      const { certificate, key, tsa_url, identity } = JSON.parse(response.SecretString);
+      return { certificate, key, tsaUrl: tsa_url, identity: identityFrom(identity) };
     } catch (err) {
       if (err.name === "ResourceNotFoundException") {
         console.error("C2PA signing certificate not found. Skipping signing of content credentials.");
@@ -66,8 +73,8 @@ const getParent = async (location) => {
  */
 const addContentCredentials = async (data, intent, actions, opts) => {
   const { parentLocation, manifestOnly, mimeType, title } = opts || {};
-  const { certificate, key, tsaUrl } = await getSigningCredentials();
-  console.info(`Signing with certificate: ${certificate ? "present" : "missing"}, key: ${key ? "present" : "missing"}, tsaUrl: ${tsaUrl || "missing"}`);
+  const { certificate, key, tsaUrl, identity } = await getSigningCredentials();
+  console.info(`Signing with certificate: ${certificate ? "present" : "missing"}, key: ${key ? "present" : "missing"}, tsaUrl: ${tsaUrl || "missing"}, identity: ${identity ? "present" : "missing"}`);
   if (!certificate || !key) return data;
 
   let parent;
@@ -88,7 +95,8 @@ const addContentCredentials = async (data, intent, actions, opts) => {
       actions: actions || [],
       parent,
       output: manifestOnly ? "sidecar" : "embedded",
-      credentials: { certificate, key, tsaUrl }
+      credentials: { certificate, key, tsaUrl },
+      ...(identity ? { identity } : {})
     });
     
     return manifestOnly ? result.manifest : result.asset;

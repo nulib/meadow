@@ -1,0 +1,347 @@
+{
+  "@context": {
+    "premis": "http://www.loc.gov/premis/rdf/v3/",
+    "eventType": "http://id.loc.gov/vocabulary/preservation/eventType/",
+    "dcterms": "http://purl.org/dc/terms/",
+    "id": "@id"
+  },
+  "sidecarVersion": "2.0",
+  "id": "https://repository.example.org/works/Hinton_001/sidecar.json",
+  "created": "2026-06-17T15:30:00-05:00",
+  "project": {
+    "jobNumber": "p0000",
+    "name": "Example scrapbook",
+    "checkedIn": true
+  },
+  "work": {
+    "@type": "premis:IntellectualEntity",
+    "id": "https://repository.example.org/works/Hinton_001",
+    "workType": "IMAGE",
+    "accessionNumber": "Hinton_001",
+    "title": "Example photograph, 1932",
+    "dateCreated": "1932-05-12",
+    "description": "Example photograph, 1932",
+    "source": {
+      "institution": "Example University",
+      "collection": "Example scrapbook"
+    },
+    "rights": {
+      "statementUri": "http://rightsstatements.org/vocab/InC-EDU/1.0/",
+      "copyrightNotice": "For rights and usage information please contact Example University Libraries",
+      "creditLine": "",
+      "digitalCreator": "Example University Libraries"
+    }
+  },
+  "physicalItems": [
+    {
+      "id": "phys-photo",
+      "type": "photograph",
+      "label": "page 1 verso"
+    }
+  ],
+  "files": [
+    {
+      "@type": "premis:File",
+      "id": "Hinton_001_p",
+      "accessionNumber": "Hinton_001_p",
+      "label": "page 1 verso",
+      "use": "PRESERVATION",
+      "repositoryRole": "P",
+      "filename": "Hinton_001_p.tif",
+      "mimeType": "image/tiff",
+      "fixity": [
+        {
+          "algorithm": "SHA-256",
+          "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ],
+      "exif": {
+        "SourceFile": "Z:/Example/Active/P0000_example_scrapbook/Hinton_001_p.tif",
+        "SerialNumber": "EXAMPLE-0001"
+      }
+    },
+    {
+      "@type": "premis:File",
+      "id": "file-access",
+      "accessionNumber": "Hinton_001_a",
+      "label": "page 1 verso",
+      "use": "ACCESS",
+      "repositoryRole": "A",
+      "filename": "Hinton_001_a.tif",
+      "mimeType": "image/tiff",
+      "imageQualityRunIds": [
+        "gt-target_20251120"
+      ],
+      "exif": {
+        "SourceFile": "Z:/Example/Active/P0000_example_scrapbook/Hinton_001_a.tif",
+        "SerialNumber": "EXAMPLE-0001"
+      }
+    },
+    {
+      "@type": "premis:File",
+      "id": "Hinton_001_d",
+      "accessionNumber": "Hinton_001_d",
+      "label": "page 1 verso (download)",
+      "use": "ACCESS",
+      "filename": "Hinton_001_d.jpg",
+      "mimeType": "image/jpeg",
+      "derivedFrom": "file-access",
+      "imageQualityRunIds": [
+        "gt-object-target"
+      ]
+    }
+  ],
+  "imageQuality": [
+    {
+      "id": "gt-target_20251120",
+      "software": {
+        "name": "Golden Thread",
+        "version": "2.1"
+      },
+      "standard": {
+        "name": "FADGI",
+        "profileName": "Documents (Unbound), General Collections",
+        "levelRequested": ""
+      },
+      "overallRating": "FAIL",
+      "scope": "session",
+      "targetType": "FADGI 19264",
+      "targetImage": "target_20251120.tif",
+      "dateAnalyzed": "2025-12-04T11:48:35-06:00",
+      "operator": "cb",
+      "lighting": "d65",
+      "metrics": [
+        {
+          "measurementSet": "A",
+          "name": "Tonescale",
+          "result": "3 star"
+        },
+        {
+          "measurementSet": "A",
+          "name": "Geometric Distortion",
+          "result": "FAIL"
+        }
+      ]
+    },
+    {
+      "id": "gt-object-target",
+      "software": {
+        "name": "Golden Thread",
+        "version": "2.1"
+      },
+      "standard": {
+        "name": "FADGI"
+      },
+      "overallRating": "3 star",
+      "scope": "object",
+      "dateAnalyzed": "2026-06-18T10:00:00-05:00"
+    }
+  ],
+  "events": [
+    {
+      "@type": "premis:Event",
+      "id": "evt-metadata-a",
+      "eventType": {
+        "label": "metadata modification",
+        "uri": "http://id.loc.gov/vocabulary/preservation/eventType/mem"
+      },
+      "eventDateTime": "2026-06-17T15:17:33-05:00",
+      "eventDetail": "Embedded IPTC/XMP metadata saved.",
+      "outcome": "success",
+      "linkingAgents": [
+        {
+          "agentId": "agt-sw-bridge",
+          "role": "executing program"
+        }
+      ],
+      "linkingObjects": [
+        {
+          "objectId": "file-access",
+          "role": "subject"
+        }
+      ]
+    },
+    {
+      "@type": "premis:Event",
+      "id": "evt-capture",
+      "eventType": {
+        "label": "capture",
+        "uri": "http://id.loc.gov/vocabulary/preservation/eventType/cap"
+      },
+      "eventDateTime": "2026-06-10T23:16:03-05:00",
+      "eventDetail": "One camera capture, exported as two TIFFs.",
+      "outcome": "success",
+      "linkingAgents": [
+        {
+          "agentId": "agt-staff-cb",
+          "role": "implementer"
+        },
+        {
+          "agentId": "agt-hw-ixh",
+          "role": "executing hardware"
+        },
+        {
+          "agentId": "agt-sw-captureone",
+          "role": "executing program"
+        }
+      ],
+      "linkingObjects": [
+        {
+          "objectId": "phys-photo",
+          "role": "source"
+        },
+        {
+          "objectId": "Hinton_001_p",
+          "role": "outcome"
+        },
+        {
+          "objectId": "file-access",
+          "role": "outcome"
+        }
+      ]
+    },
+    {
+      "@type": "premis:Event",
+      "id": "evt-metadata-p",
+      "eventType": {
+        "label": "metadata modification",
+        "uri": "http://id.loc.gov/vocabulary/preservation/eventType/mem"
+      },
+      "eventDateTime": "2026-06-17T15:57:44-05:00",
+      "eventDetail": "Embedded IPTC/XMP metadata saved.",
+      "outcome": "success",
+      "linkingAgents": [
+        {
+          "agentId": "agt-sw-bridge",
+          "role": "executing program"
+        }
+      ],
+      "linkingObjects": [
+        {
+          "objectId": "Hinton_001_p",
+          "role": "subject"
+        }
+      ]
+    },
+    {
+      "@type": "premis:Event",
+      "id": "evt-qc",
+      "eventType": {
+        "label": "validation",
+        "uri": "http://id.loc.gov/vocabulary/preservation/eventType/val"
+      },
+      "eventDateTime": "2025-12-04T11:48:35-06:00",
+      "eventDetail": "Session target analyzed against the FADGI profile.",
+      "outcome": "fail",
+      "outcomeDetail": "Overall FAIL (Geometric Distortion).",
+      "linkingAgents": [
+        {
+          "agentId": "agt-sw-goldenthread",
+          "role": "executing program"
+        }
+      ],
+      "linkingObjects": [
+        {
+          "objectId": "file-access",
+          "role": "subject"
+        }
+      ]
+    },
+    {
+      "@type": "premis:Event",
+      "id": "evt-review",
+      "eventType": {
+        "label": "quality review"
+      },
+      "eventDateTime": "sometime in June",
+      "outcome": "success",
+      "linkingAgents": [
+        {
+          "agentId": "agt-staff-cb",
+          "role": "implementer"
+        }
+      ],
+      "linkingObjects": [
+        {
+          "objectId": "Hinton_001_p",
+          "role": "subject"
+        }
+      ]
+    },
+    {
+      "@type": "premis:Event",
+      "id": "evt-download",
+      "eventType": {
+        "label": "creation",
+        "uri": "http://id.loc.gov/vocabulary/preservation/eventType/cre"
+      },
+      "eventDateTime": "2026-06-18T09:00:00-05:00",
+      "eventDetail": "TIFF converted to JPEG.",
+      "outcome": "success",
+      "linkingAgents": [
+        {
+          "agentId": "agt-sw-libvips",
+          "role": "executing program"
+        }
+      ],
+      "linkingObjects": [
+        {
+          "objectId": "file-access",
+          "role": "source"
+        },
+        {
+          "objectId": "Hinton_001_d",
+          "role": "outcome"
+        }
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "@type": "premis:Agent",
+      "id": "agt-staff-cb",
+      "name": "cb",
+      "agentType": "person",
+      "note": "Staff initials from the inventory sheet."
+    },
+    {
+      "@type": "premis:Agent",
+      "id": "agt-hw-ixh",
+      "name": "Phase One iXH 150MP",
+      "agentType": "hardware",
+      "version": "iXH 150MP, v1.05.1 (FWR)",
+      "serialNumber": "EXAMPLE-0001",
+      "note": "Lens serial EXAMPLE-0002"
+    },
+    {
+      "@type": "premis:Agent",
+      "id": "agt-sw-captureone",
+      "name": "Capture One Macintosh",
+      "agentType": "software"
+    },
+    {
+      "@type": "premis:Agent",
+      "id": "agt-sw-bridge",
+      "name": "Adobe Bridge",
+      "agentType": "software",
+      "version": 2024
+    },
+    {
+      "@type": "premis:Agent",
+      "id": "agt-sw-goldenthread",
+      "name": "Golden Thread",
+      "agentType": "software"
+    },
+    {
+      "@type": "premis:Agent",
+      "id": "agt-sw-libvips",
+      "name": "libvips",
+      "agentType": "software",
+      "version": "8.16"
+    }
+  ],
+  "c2pa": {
+    "digitalSourceType": "http://cv.iptc.org/newscodes/digitalsourcetype/print",
+    "includeIptc": true
+  }
+}

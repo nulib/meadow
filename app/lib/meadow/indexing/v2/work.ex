@@ -285,6 +285,7 @@ defmodule Meadow.Indexing.V2.Work do
           id: file_set.id,
           description: file_set.core_metadata.description,
           accession_number: file_set.accession_number,
+          c2pa_manifest: FileSets.c2pa_sidecar?(file_set),
           duration: FileSets.duration_in_seconds(file_set),
           download_url: FileSets.download_uri_for(file_set),
           file_size: file_set.core_metadata.file_size,

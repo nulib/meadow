@@ -62,6 +62,9 @@ defmodule Meadow.ConfigTest do
 
         assert env |> Map.get(~c"AWS_ENDPOINT_URL_S3") |> Enum.slice(0..16) ==
                  ~c"https://localhost"
+
+        assert env |> Map.get(~c"AWS_ENDPOINT_URL_SECRETS_MANAGER") |> Enum.slice(0..16) ==
+                 ~c"https://localhost"
       end
     end
   end

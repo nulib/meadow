@@ -6,6 +6,7 @@ defmodule Meadow.Pipeline.DispatcherTest do
   alias Meadow.Pipeline.Actions.{
     AttachTranscription,
     CopyFileToPreservation,
+    CreateC2paSidecar,
     CreatePyramidTiff,
     CreateTranscodeJob,
     ExtractExifMetadata,
@@ -94,6 +95,7 @@ defmodule Meadow.Pipeline.DispatcherTest do
                GenerateFileSetDigests,
                ExtractExifMetadata,
                CopyFileToPreservation,
+               CreateC2paSidecar,
                FileSetComplete
              ]
     end
@@ -113,6 +115,7 @@ defmodule Meadow.Pipeline.DispatcherTest do
                GenerateFileSetDigests,
                ExtractExifMetadata,
                CopyFileToPreservation,
+               CreateC2paSidecar,
                AttachTranscription,
                CreatePyramidTiff,
                GenerateAIMetadata,
@@ -135,6 +138,7 @@ defmodule Meadow.Pipeline.DispatcherTest do
                GenerateFileSetDigests,
                ExtractExifMetadata,
                CopyFileToPreservation,
+               CreateC2paSidecar,
                CreatePyramidTiff,
                FileSetComplete
              ]

@@ -21,6 +21,7 @@ defmodule Meadow.Config.Runtime.Test do
 
     # Configures lambda scripts
     config :meadow, :lambda,
+      c2pa_sidecar: {:local, {Path.expand("../lambdas/c2pa-sidecar/index.js"), "handler"}},
       digester: {:local, {Path.expand("../lambdas/digester/index.js"), "handler"}},
       exif: {:local, {Path.expand("../lambdas/exif/index.js"), "handler"}},
       frame_extractor: {:local, {Path.expand("../lambdas/frame-extractor/index.js"), "handler"}},
