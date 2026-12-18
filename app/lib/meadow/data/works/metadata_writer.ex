@@ -22,7 +22,7 @@ defmodule Meadow.Data.Works.MetadataWriter do
     WorkDescriptiveMetadata
   }
 
-  alias Meadow.Data.Types.EDTFDate
+  alias Meadow.Data.Types.{ControlledTerm, EDTFDate}
   alias Meadow.Repo
 
   @descriptive_multi WorkDescriptiveMetadata.__metadata__(:fields, :values)
@@ -98,7 +98,7 @@ defmodule Meadow.Data.Works.MetadataWriter do
   def replace_controlled_values(work_ids, field, remove, add) do
     field = to_string(field)
     remove = remove |> List.wrap() |> Enum.map(&normalize_controlled/1)
-    add = add |> List.wrap() |> Enum.map(&normalize_controlled/1)
+    add = add |> List.wrap() |> Enum.map(&normalize_controlled/1) |> Enum.uniq()
 
     delete_controlled(work_ids, field, remove)
     add_controlled(work_ids, field, add)
@@ -272,9 +272,10 @@ defmodule Meadow.Data.Works.MetadataWriter do
 
   defp normalize_controlled(entry) do
     entry = atomize(entry)
+    term = ControlledMetadataEntry.term_id(Map.get(entry, :term))
 
     %{
-      term: ControlledMetadataEntry.term_id(Map.get(entry, :term)),
+      term: term && ControlledTerm.munge_uri(term),
       role: ControlledMetadataEntry.role_id(Map.get(entry, :role))
     }
   end

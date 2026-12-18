@@ -1,7 +1,7 @@
 defmodule Meadow.MixProject do
   use Mix.Project
 
-  @app_version "11.1.3"
+  @app_version "11.1.4"
 
   def project do
     [
@@ -80,7 +80,7 @@ defmodule Meadow.MixProject do
       {:excoveralls, "~> 0.10", only: :test},
       {:faker, "~> 0.12", only: [:dev, :test]},
       {:gettext, "~> 1.0"},
-      {:image, "~> 0.54"},
+      {:image, "~> 1.0"},
       {:honeybadger, "~> 0.29"},
       {:horde, "~> 0.10"},
       {:inflex28, "~> 2.1"},
