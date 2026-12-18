@@ -1,7 +1,7 @@
 defmodule Meadow.MixProject do
   use Mix.Project
 
-  @app_version "11.1.4"
+  @app_version "11.1.5"
 
   def project do
     [
