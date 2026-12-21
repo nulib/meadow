@@ -22,6 +22,7 @@ $(LAMBDAS_DIR)/%/node_modules/.install-stamp: $(LAMBDAS_DIR)/%/package.json $(LA
 	SHARP_IGNORE_GLOBAL_LIBVIPS=1 bun install --cwd $(LAMBDAS_DIR)/$* --frozen-lockfile || bun install --cwd $(LAMBDAS_DIR)/$*
 	@touch $@
 
+deps: $(LAMBDAS_DIR)/c2pa-sidecar/node_modules/.install-stamp
 deps: $(LAMBDAS_DIR)/digester/node_modules/.install-stamp
 deps: $(LAMBDAS_DIR)/execute-fixity/node_modules/.install-stamp
 deps: $(LAMBDAS_DIR)/exif/node_modules/.install-stamp

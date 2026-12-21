@@ -1,0 +1,6 @@
+work_type,work_accession_number,file_accession_number,filename,description,role,label,work_image,structure,provenance
+IMAGE,Hinton_001,Hinton_001_p,coffee.tif,"A provenance file that is not there",P,page 1 verso,,,missing.json
+IMAGE,Hinton_001,Hinton_001_a,coffee.tif,"A provenance file that is not JSON",A,page 1 verso,TRUE,,invalid.vtt
+IMAGE,Hinton_002,Hinton_002_p,coffee.tif,"A provenance file that describes no files",P,page 1 recto,,,details.json
+IMAGE,Hinton_002,Hinton_002_a,coffee.tif,"A provenance file that describes other files",A,page 1 recto,,,provenance.json
+IMAGE,Hinton_003,Hinton_001_d,coffee.tif,"A provenance file that describes this file",A,page 1 verso,,,provenance.json

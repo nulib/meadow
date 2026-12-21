@@ -16,6 +16,7 @@ defmodule Meadow.Indexing.V2.FileSet do
       annotations: encode_annotations(file_set),
       api_link: Path.join([api_url(), "file-sets", file_set.id]),
       api_model: "FileSet",
+      c2pa_manifest: FileSets.c2pa_sidecar?(file_set),
       collection: collection(file_set.work.collection),
       create_date: file_set.inserted_at,
       digests: FileSetCoreMetadata.digests(file_set.core_metadata),

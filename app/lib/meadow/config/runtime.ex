@@ -341,6 +341,7 @@ defmodule Meadow.Config.Runtime do
           |> Map.put(:lambda, proto: "http", endpoint: "localhost", port: 3005)
 
       config :meadow, :lambda,
+        c2pa_sidecar: {:lambda, "c2paSidecar"},
         digester: {:lambda, "digester"},
         exif: {:lambda, "exif"},
         frame_extractor: {:lambda, "frameExtractor"},
@@ -350,6 +351,8 @@ defmodule Meadow.Config.Runtime do
         tiff: {:lambda, "pyramidTiff"}
     else
       config :meadow, :lambda,
+        c2pa_sidecar:
+          {:lambda, get_secret(:pipeline, ["c2pa_sidecar"], "c2pa-sidecar:$LATEST")},
         digester: {:lambda, get_secret(:pipeline, ["digester"], "digester:$LATEST")},
         exif: {:lambda, get_secret(:pipeline, ["exif"], "exif:$LATEST")},
         frame_extractor:

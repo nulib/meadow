@@ -180,6 +180,10 @@ defmodule Meadow.Config do
       |> build_environment(client.session_token, "AWS_SESSION_TOKEN")
       |> build_environment(client.region, "AWS_REGION")
       |> build_environment(extract_endpoint(client), "AWS_ENDPOINT_URL_S3")
+      |> build_environment(
+        extract_endpoint(Meadow.AWS.client(:secretsmanager)),
+        "AWS_ENDPOINT_URL_SECRETS_MANAGER"
+      )
       |> build_environment("true", "AWS_S3_FORCE_PATH_STYLE")
       |> build_environment(working_dir, "TMPDIR")
     end

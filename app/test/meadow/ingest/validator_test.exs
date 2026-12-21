@@ -14,6 +14,7 @@ defmodule Meadow.Ingest.ValidatorTest do
   @video_fixture "test/fixtures/small.m4v"
   @vtt_fixture "test/fixtures/Donohue_002_01.vtt"
   @invalid_vtt_fixture "test/fixtures/invalid.vtt"
+  @provenance_fixture "test/fixtures/provenance.json"
 
   setup context do
     project =
@@ -35,7 +36,8 @@ defmodule Meadow.Ingest.ValidatorTest do
       {@ingest_bucket, "#{project.folder}/details.json", File.read!(@json_fixture)},
       {@ingest_bucket, "#{project.folder}/small.m4v", File.read!(@video_fixture)},
       {@ingest_bucket, "#{project.folder}/Donohue_002_01.vtt", File.read!(@vtt_fixture)},
-      {@ingest_bucket, "#{project.folder}/invalid.vtt", File.read!(@invalid_vtt_fixture)}
+      {@ingest_bucket, "#{project.folder}/invalid.vtt", File.read!(@invalid_vtt_fixture)},
+      {@ingest_bucket, "#{project.folder}/provenance.json", File.read!(@provenance_fixture)}
     ]
 
     file_fixtures
@@ -211,6 +213,40 @@ defmodule Meadow.Ingest.ValidatorTest do
       ingest_sheet = Validator.validate(context.sheet.id)
 
       assert(ingest_sheet.status == "row_fail")
+    end
+
+    @tag sheet: "ingest_sheet_provenance.csv"
+    test "passes when a provenance file describes the files that name it", context do
+      assert Validator.result(context.sheet.id) == "pass"
+      ingest_sheet = Validator.validate(context.sheet.id)
+      assert ingest_sheet.status == "valid"
+    end
+
+    @tag sheet: "ingest_sheet_invalid_provenance.csv"
+    test "fails when a provenance file is missing, invalid, or about other files", context do
+      assert Validator.result(context.sheet.id) == "fail"
+      ingest_sheet = Validator.validate(context.sheet.id)
+      assert ingest_sheet.status == "row_fail"
+
+      errors =
+        Map.new(1..4, fn row ->
+          %{errors: errors} = Rows.get_row(ingest_sheet.id, row)
+          {row, Enum.map(errors, &{&1.field, &1.message})}
+        end)
+
+      assert errors[1] ==
+               [{"provenance", "provenance: Provenance file missing.json not found in the ingest bucket"}]
+
+      assert errors[2] ==
+               [{"provenance", "provenance: Provenance file invalid.vtt is not valid JSON"}]
+
+      assert errors[3] ==
+               [{"provenance", "provenance: Provenance file details.json does not describe any files"}]
+
+      assert errors[4] ==
+               [{"provenance", "provenance: provenance.json does not describe file Hinton_002_a"}]
+
+      assert %{state: "pass", errors: []} = Rows.get_row(ingest_sheet.id, 5)
     end
 
     @tag sheet: "ingest_sheet_add_to_existing.csv"

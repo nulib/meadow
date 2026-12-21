@@ -1,0 +1,4 @@
+work_type,work_accession_number,file_accession_number,filename,description,role,label,work_image,structure,provenance
+IMAGE,Hinton_001,Hinton_001_p,coffee.tif,"Page 1 verso, preservation",P,page 1 verso,,,provenance.json
+IMAGE,Hinton_001,Hinton_001_a,coffee.tif,"Page 1 verso, access",A,page 1 verso,TRUE,,provenance.json
+IMAGE,Hinton_002,Hinton_002_a,coffee.tif,"A work with no provenance file",A,page 1 recto,,,
